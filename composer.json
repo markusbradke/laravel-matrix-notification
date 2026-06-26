@@ -1,0 +1,28 @@
+{
+    "name": "markusbradke/laravel-matrix-notification",
+    "description": "A Matrix Webhook notification channel for Laravel.",
+    "license": "Apache-2.0",
+    "authors": [
+        {
+            "name": "Markus Bradke",
+            "email": "markus.bradke@gmail.com"
+        }
+    ],
+    "require": {
+        "php": "^8.1",
+        "illuminate/support": "^10.0|^11.0",
+        "illuminate/notifications": "^10.0|^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "markusbradke\\MatrixNotification\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "markusbradke\\MatrixNotification\\MatrixServiceProvider"
+            ]
+        }
+    }
+}

@@ -15,13 +15,13 @@
     },
     "autoload": {
         "psr-4": {
-            "markusbradke\\MatrixNotification\\": "src/"
+            "MarkusBradke\\MatrixNotification\\": "src/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "markusbradke\\MatrixNotification\\MatrixServiceProvider"
+                "MarkusBradke\\MatrixNotification\\MatrixServiceProvider"
             ]
         }
     }

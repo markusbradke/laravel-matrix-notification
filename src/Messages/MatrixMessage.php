@@ -1,6 +1,6 @@
 <?php
 
-namespace markusbradke\MatrixNotification\Messages;
+namespace MarkusBradke\MatrixNotification\Messages;
 
 class MatrixMessage
 {
@@ -28,14 +28,14 @@ class MatrixMessage
     public function error(): self
     {
         $this->typeColor = '#e74c3c';
-        $this->typeLabel = '🚨 ERROR';
+        $this->typeLabel = 'Error';
         return $this;
     }
 
     public function success(): self
     {
         $this->typeColor = '#2ecc71';
-        $this->typeLabel = '✅ SUCCESS';
+        $this->typeLabel = 'Success';
         return $this;
     }
 

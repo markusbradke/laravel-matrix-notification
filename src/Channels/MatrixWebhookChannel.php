@@ -1,10 +1,10 @@
 <?php
 
-namespace markusbradke\MatrixNotification\Channels;
+namespace MarkusBradke\MatrixNotification\Channels;
 
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Http;
-use markusbradke\MatrixNotification\Messages\MatrixMessage;
+use MarkusBradke\MatrixNotification\Messages\MatrixMessage;
 
 class MatrixWebhookChannel
 {

@@ -5,9 +5,12 @@ namespace MarkusBradke\MatrixNotification\Messages;
 class MatrixMessage
 {
     protected string $text = '';
-    protected string $typeColor = '#7f8c8d';
+    protected string $typeColor = '#7f8c8d'; // Default grey
     protected string $typeLabel = '';
-    protected array $fields = [];
+    
+    // Track attachment sections
+    protected array $attachments = [];
+    protected array $currentAttachment = [];
 
     public static function create(string $text = ''): self
     {
@@ -21,7 +24,19 @@ class MatrixMessage
 
     public function text(string $text): self
     {
+        // If inside an attachment block, assign it locally
+        if (isset($this->currentAttachment)) {
+            $this->currentAttachment['text'] = $text;
+            return $this;
+        }
+
         $this->text = $text;
+        return $this;
+    }
+
+    public function title(string $title): self
+    {
+        $this->currentAttachment['title'] = $title;
         return $this;
     }
 
@@ -39,20 +54,33 @@ class MatrixMessage
         return $this;
     }
 
-    public function field(string $title, string|int $value): self
+    public function field(string $title, string|int $value, bool $short = false): self
     {
-        $this->fields[] = [
+        $this->currentAttachment['fields'][] = [
             'title' => $title,
             'value' => $value,
         ];
         return $this;
     }
 
-    public function attachment(string|callable $callback): self
+    /**
+     * Isolates consecutive scopes into individual render blocks
+     */
+    public function attachment(callable $callback): self
     {
-        if (is_callable($callback)) {
-            $callback($this);
-        }
+        // Initialize an isolated scope container
+        $this->currentAttachment = [
+            'title'  => '',
+            'text'   => '',
+            'fields' => []
+        ];
+
+        // Execute changes inside the closure directly against this instance
+        $callback($this);
+
+        // Save completed setup block to execution collection
+        $this->attachments[] = $this->currentAttachment;
+        
         return $this;
     }
 
@@ -67,18 +95,35 @@ class MatrixMessage
         
         $htmlOutput .= "<p>" . nl2br(e($this->text)) . "</p>";
 
-        if (!empty($this->fields)) {
-            $htmlOutput .= "<ul>";
-            foreach ($this->fields as $field) {
-                $plainText .= "\n• {$field['title']}: {$field['value']}";
-                $htmlOutput .= "<li><strong>" . e($field['title']) . ":</strong> " . e($field['value']) . "</li>";
+        // Loop over every configured attachment block sequentially
+        foreach ($this->attachments as $attachment) {
+            $htmlOutput .= "<div style=\"margin-top: 10px; border-left: 3px solid {$this->typeColor}; padding-left: 10px;\">";
+
+            if (!empty($attachment['title'])) {
+                $plainText .= "\n\n=== {$attachment['title']} ===";
+                $htmlOutput .= "<strong>" . e($attachment['title']) . "</strong><br>";
             }
-            $htmlOutput .= "</ul>";
+
+            if (!empty($attachment['text'])) {
+                $plainText .= "\n" . $attachment['text'];
+                $htmlOutput .= "<p>" . nl2br(e($attachment['text'])) . "</p>";
+            }
+
+            if (!empty($attachment['fields'])) {
+                $htmlOutput .= "<ul>";
+                foreach ($attachment['fields'] as $field) {
+                    $plainText .= "\n• {$field['title']}: {$field['value']}";
+                    $htmlOutput .= "<li><strong>" . e($field['title']) . ":</strong> " . e($field['value']) . "</li>";
+                }
+                $htmlOutput .= "</ul>";
+            }
+
+            $htmlOutput .= "</div>";
         }
 
         return [
-            'text' => $plainText,
-            'html' => $htmlOutput,
+            'text' => trim($plainText),
+            'html' => trim($htmlOutput),
         ];
     }
 }
